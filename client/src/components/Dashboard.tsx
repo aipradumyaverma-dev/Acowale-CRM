@@ -84,9 +84,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
         setDeleteConfirmId(null);
     };
 
-    // Pre-calculate statistics
-    const catStats = analytics.categoryDistribution || { bug: 0, feature_request: 0, billing: 0, other: 0 };
-    const ratStats = analytics.ratingDistribution || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    // Pre-calculate statistics safely
+    const normalizedAnalytics = analytics || {
+        totalFeedback: 0,
+        averageRating: 0.0,
+        categoryDistribution: { bug: 0, feature_request: 0, billing: 0, other: 0 },
+        ratingDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+        dailyTrend: [],
+    };
+
+    const catStats = normalizedAnalytics.categoryDistribution || { bug: 0, feature_request: 0, billing: 0, other: 0 };
+    const ratStats = normalizedAnalytics.ratingDistribution || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     const totalCatCount = Math.max(
         1,
         Object.values(catStats).reduce((sum, v) => sum + v, 0)
@@ -114,7 +122,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const maxRatingCount = Math.max(1, ...Object.values(ratStats));
 
     // Daily wave chart layout calculators
-    const dailyTrends = analytics.dailyTrend || [];
+    const dailyTrends = normalizedAnalytics.dailyTrend || [];
     const trendMax = Math.max(1, ...dailyTrends.map((d) => d.count));
     const trendWidth = 500;
     const trendHeight = 110;
@@ -149,7 +157,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                     <div className="mt-4 flex items-baseline gap-2">
                         <span className="text-3xl font-bold tracking-tight text-slate-900">
-                            {analytics.totalFeedback || 0}
+                            {normalizedAnalytics.totalFeedback || 0}
                         </span>
                         <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded flex items-center gap-0.5">
                             <TrendingUp className="h-2.5 w-2.5" /> Platform
@@ -167,7 +175,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                     <div className="mt-4 flex items-baseline gap-2">
                         <span className="text-3xl font-bold tracking-tight text-slate-900">
-                            {analytics.averageRating || 0}
+                            {normalizedAnalytics.averageRating || 0}
                         </span>
                         <span className="text-sm font-semibold text-slate-500">/ 5.0</span>
                     </div>
@@ -238,7 +246,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                 })}
                             </svg>
                             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="text-xl font-bold text-slate-800">{analytics.totalFeedback || 0}</span>
+                                <span className="text-xl font-bold text-slate-800">{normalizedAnalytics.totalFeedback || 0}</span>
                                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
                             </div>
                         </div>
@@ -247,7 +255,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <div className="space-y-2.5 w-full">
                             {categoriesList.map((item) => {
                                 const percentage =
-                                    analytics.totalFeedback > 0 ? Math.round((item.val / totalCatCount) * 100) : 0;
+                                    normalizedAnalytics.totalFeedback > 0 ? Math.round((item.val / totalCatCount) * 100) : 0;
                                 return (
                                     <div key={item.key} className="flex items-center justify-between text-xs font-semibold">
                                         <div className="flex items-center gap-2 text-slate-600">
