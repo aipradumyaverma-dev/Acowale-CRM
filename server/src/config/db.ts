@@ -9,6 +9,9 @@ export const connectDB = async (): Promise<void> => {
         logger.info(`MongoDB Connected: ${conn.connection.host}`);
     } catch (error: any) {
         logger.error(`Database connection error: ${error.message}`);
+        if (process.env.VERCEL) {
+            throw error;
+        }
         process.exit(1);
     }
 };
